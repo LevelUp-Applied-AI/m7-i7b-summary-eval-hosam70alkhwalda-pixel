@@ -13,6 +13,18 @@ make summarize    # runs full pipeline; first run downloads ~250 MB
 
 The first call to `pipeline("summarization", ...)` downloads the model. Plan ~3 minutes for the first run; subsequent runs use cached weights. The full evaluation on 120 articles completes in ~6–8 minutes on CPU after the model is cached.
 
+## Summarization model and corpus
+
+The summarization pipeline uses [`sshleifer/distilbart-cnn-6-6`](https://huggingface.co/sshleifer/distilbart-cnn-6-6), a distilled encoder-decoder model derived from BART and fine-tuned on the CNN/DailyMail news summarization corpus — it generates abstractive summaries by conditioning a 6-layer decoder on a 6-layer encoder representation of the input article. The evaluation corpus is the 120-article subset of `data/tech_news_articles.csv` (tech / entertainment / digital-culture news, curated from the M6 dataset) that has paired reference summaries in `data/tech_news_summaries_reference.csv` (CNN editor-authored summaries shipped with the source dataset). Aggregate results — ROUGE-1 = 0.3683, ROUGE-2 = 0.1572, ROUGE-L = 0.2670 over 120 articles — are written to `summary_metrics.json` after each run.
+
+To re-run the full evaluation from scratch:
+
+```bash
+make summarize
+```
+
+This executes `python summarize.py` against the 120-article evaluation set, overwrites `summary_predictions.csv` and `summary_metrics.json`, and completes in approximately 6–8 minutes on CPU after the model weights are cached locally.
+
 ## What you will produce
 
 Committed:
