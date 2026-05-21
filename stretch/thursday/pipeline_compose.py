@@ -39,11 +39,35 @@ def qa_full_article(qa, question: str, article: str, max_chunk: int = 384) -> st
 
     Returns the answer span from the highest-scoring chunk.
     """
-    # TODO: token-count the article (use a tokenizer or a rough word count); if it fits, call qa once and return predict_one's answer
-    # TODO: if it exceeds max_chunk, split into overlapping windows (e.g., 384-token windows with 64-token overlap)
-    # TODO: call qa on each window; track the pipeline's score per window
-    # TODO: return the answer string from the highest-scoring window
-    raise NotImplementedError("qa_full_article not implemented")
+    words = article.split()
+ 
+    # Article fits within a single chunk — call QA once and return.
+    if len(words) <= max_chunk:
+        result = qa_utils.predict_one(qa, question, article)
+        return result["answer"]
+ 
+    # Build overlapping windows: 384-token windows with 64-token overlap.
+    overlap = 64
+    stride  = max_chunk - overlap   # 320 words per step
+    chunks  = []
+    start   = 0
+    while start < len(words):
+        end = min(start + max_chunk, len(words))
+        chunks.append(" ".join(words[start:end]))
+        if end == len(words):
+            break
+        start += stride
+ 
+    # Run QA on every chunk; keep the answer from the highest-scoring chunk.
+    best_answer = ""
+    best_score  = -1.0
+    for chunk in chunks:
+        result = qa_utils.predict_one(qa, question, chunk)
+        if result["score"] > best_score:
+            best_score  = result["score"]
+            best_answer = result["answer"]
+ 
+    return best_answer
 
 
 def qa_via_summary(qa, summ, question: str, article: str, max_summary_length: int = 120) -> str:
@@ -52,11 +76,16 @@ def qa_via_summary(qa, summ, question: str, article: str, max_summary_length: in
 
     Returns the answer string. Uses Integration 7B's summarize_one (do_sample=False, num_beams=4).
     """
-    # TODO: summarize the article using summarize.summarize_one with the given max_summary_length
-    # TODO: run QA on the summary using qa_utils.predict_one
-    # TODO: return the answer string
-    raise NotImplementedError("qa_via_summary not implemented")
-
+    summary = summarize.summarize_one(
+        summ,
+        article,
+        max_length=max_summary_length,
+        min_length=30,
+    )
+ 
+    # Step 2: run QA on the summary.
+    result = qa_utils.predict_one(qa, question, summary)
+    return result["answer"]
 
 def evaluate_strategies(qa, summ, test_set: pd.DataFrame, articles_df: pd.DataFrame) -> dict:
     """
@@ -73,11 +102,60 @@ def evaluate_strategies(qa, summ, test_set: pd.DataFrame, articles_df: pd.DataFr
           ],
         }
     """
-    # TODO: for each test_set row, look up the article in articles_df by article_id
-    # TODO: call qa_full_article (Strategy A) and qa_via_summary (Strategy B); record predictions
-    # TODO: compute EM + F1 for each strategy via qa_utils.exact_match / qa_utils.token_f1
-    # TODO: aggregate per-strategy means; return the combined dict
-    raise NotImplementedError("evaluate_strategies not implemented")
+    article_lookup = dict(zip(articles_df["article_id"], articles_df["text"]))
+ 
+    predictions = []
+    a_ems, a_f1s = [], []
+    b_ems, b_f1s = [], []
+ 
+    for _, row in test_set.iterrows():
+        qid         = str(row["qid"])
+        article_id  = str(row["article_id"])
+        question    = str(row["question"])
+        gold_answer = str(row["gold_answer"])
+ 
+        article = article_lookup.get(article_id, "")
+        if not article:
+            print(f"  WARNING: article_id {article_id} not found — skipping {qid}.",
+                  file=sys.stderr)
+            continue
+ 
+        print(f"  [{qid}] Strategy A (full-article) ...", flush=True)
+        pred_a = qa_full_article(qa, question, article)
+ 
+        print(f"  [{qid}] Strategy B (summarize-then-QA) ...", flush=True)
+        pred_b = qa_via_summary(qa, summ, question, article)
+ 
+        em_a = qa_utils.exact_match(pred_a, gold_answer)
+        f1_a = qa_utils.token_f1(pred_a, gold_answer)
+        em_b = qa_utils.exact_match(pred_b, gold_answer)
+        f1_b = qa_utils.token_f1(pred_b, gold_answer)
+ 
+        a_ems.append(em_a);  a_f1s.append(f1_a)
+        b_ems.append(em_b);  b_f1s.append(f1_b)
+ 
+        predictions.append({
+            "qid":             qid,
+            "question":        question,
+            "gold_answer":     gold_answer,
+            "strategy_a_pred": pred_a,
+            "strategy_b_pred": pred_b,
+            "strategy_a_em":   em_a,
+            "strategy_a_f1":   round(f1_a, 4),
+            "strategy_b_em":   em_b,
+            "strategy_b_f1":   round(f1_b, 4),
+        })
+ 
+    n = len(predictions)
+ 
+    def _mean(lst):
+        return round(sum(lst) / len(lst), 4) if lst else 0.0
+ 
+    return {
+        "strategy_a": {"em": _mean(a_ems), "f1": _mean(a_f1s), "n": n},
+        "strategy_b": {"em": _mean(b_ems), "f1": _mean(b_f1s), "n": n},
+        "predictions": predictions,
+    }
 
 
 def main() -> None:
