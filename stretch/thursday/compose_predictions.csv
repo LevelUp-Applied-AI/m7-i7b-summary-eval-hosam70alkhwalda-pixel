@@ -1,0 +1,21 @@
+qid,question,gold_answer,strategy_a_pred,strategy_b_pred,strategy_a_em,strategy_a_f1,strategy_b_em,strategy_b_f1
+Q001,At what age did Pavarotti begin dreaming of becoming a singer?,four,four,20th-century,1,1.0,0,0.0
+Q002,How much money did Pavarotti's 1995 Concert for Bosnia raise?,$8.5 million,millions of dollars,millions of dollars,0,0.0,0,0.0
+Q003,How many Grammies did Pavarotti win?,five,five,millions,1,1.0,0,0.0
+Q004,What does Chris Pirillo recommend instead of Internet Explorer?,Firefox,Google Chrome or Safari,No budget,0,0.0,0,0.0
+Q005,What free Google service does the article recommend for managing documents and spreadsheets?,Google Docs,Google Docs,If you use more than one computer on a regular basis,1,1.0,0,0.0
+Q006,How many takes would Coppola sometimes do before asking Dennis Hopper to do one his way?,45,45,another career,1,1.0,0,0.0
+Q007,How long were the cast and crew on location filming Apocalypse Now?,nine or 10 months,nine or 10 months,another career,1,1.0,0,0.0
+Q008,Which Los Angeles judge rejected Polanski's lawyers' attempt to have the charges thrown out?,Judge Peter Espinoza,Peter Espinoza,Zurich police,0,0.8,0,0.0
+Q009,How old was Polanski when the incident at Jack Nicholson's house occurred?,43,76,76,0,0.0,0,0.0
+Q010,What was the real name of Ol' Dirty Bastard?,Russell Jones,Meth,Method Man,0,0.0,0,0.0
+Q011,How did ODB die?,an overdose of cocaine and painkillers,New York recording studio from an overdose of cocaine and painkillers,murder charge that could have put him behind bars for eight years,0,0.6667,0,0.0
+Q012,How much did Baz Luhrmann's Chanel No. 5 film cost?,$36m,$36m,lavish production style,1,1.0,0,0.0
+Q013,How many complaints about Internet fraud did the Internet Crime Complaint Center receive in 2008?,"72,000","72,000","3,200",1,1.0,0,0.0
+Q014,What was the average amount each person lost from Internet fraud cases in 2008?,$931,$931,"3,200",1,1.0,0,0.0
+Q015,What altitude must a plane reach before passengers can use Gogo Wi-Fi?,"10,000 feet","10,000 feet",300 miles,1,1.0,0,0.0
+Q016,How much does Row 44 connectivity cost per plane?,hundreds of thousands of dollars,hundreds of thousands of dollars,a year or two,1,1.0,0,0.0
+Q017,How much would cancelling the Oscars have cost the industry?,400 million dollar,400 million dollar,The writers strike,1,1.0,0,0.0
+Q018,What rating does the American Medical Association Alliance call for on any movie with smoking scenes?,R rating,R,R,0,0.6667,0,0.6667
+Q019,What should someone do on Twitter to build their personal brand according to Schawbel?,tweeting about what's going on in your field,tweeting about what's going on in your field,Me 2.0: 4 Steps to Building Your Future,1,1.0,0,0.125
+Q020,What film is Virginia Madsen probably best known for?,Sideways,The Haunting in Connecticut,The Haunting in Connecticut,0,0.0,0,0.0
